@@ -1,0 +1,68 @@
+services:
+  api:
+    build: .
+    image: trustai:local
+    command:
+      - python
+      - -m
+      - trustai
+      - serve
+      - --root
+      - /app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    environment:
+      TRUSTAI_ROOT: /app
+      PYTHONUNBUFFERED: "1"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./reports:/app/reports
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  dashboard:
+    build: .
+    image: trustai:local
+    command:
+      - streamlit
+      - run
+      - dashboard/app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+    environment:
+      TRUSTAI_ROOT: /app
+      PYTHONUNBUFFERED: "1"
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./reports:/app/reports
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  ollama:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+    expose:
+      - "11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  ollama_data:

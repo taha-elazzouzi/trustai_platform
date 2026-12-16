@@ -1,0 +1,12 @@
+data/
+models/
+.cache/
+.venv/
+*.egg-info/
+__pycache__/
+*.pyc
+.pytest_cache/
+reports/*
+!reports/runs/
+reports/runs/*
+!reports/runs/.gitkeep
